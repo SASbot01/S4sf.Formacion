@@ -2,19 +2,19 @@
 // Cuando se añada un tenant nuevo, copiar ambas variantes aquí.
 
 const DEFAULT_DARK = {
-  bg: '#07070B', bg2: '#0C0C12', surface: '#101017', surfaceHi: '#16161F',
-  border: '#20202A', borderSoft: '#16161F',
-  text: '#F5F5F7', textDim: '#9B9BA5', textMuted: '#5F5F6B',
-  accent: '#C4A2F7', accent2: '#7CE3FF',
-  success: '#7ED4A5', error: '#E69595',
+  bg: '#08080C', bg2: '#0D0D14', surface: '#12121B', surfaceHi: '#1A1A25',
+  border: '#262633', borderSoft: '#1C1C27',
+  text: '#F6F6FA', textDim: '#A2A2B0', textMuted: '#65656F',
+  accent: '#8B7CF6', accent2: '#5ED3F5',
+  success: '#5FD49C', error: '#F0918F',
 }
 
 const DEFAULT_LIGHT = {
-  bg: '#FAFAFA', bg2: '#F4F4F5', surface: '#FFFFFF', surfaceHi: '#F4F4F5',
-  border: '#E4E4E7', borderSoft: '#F4F4F5',
-  text: '#0A0A0A', textDim: '#52525B', textMuted: '#A1A1AA',
-  accent: '#7C3AED', accent2: '#06B6D4',
-  success: '#16A34A', error: '#DC2626',
+  bg: '#FBFBFC', bg2: '#FFFFFF', surface: '#FFFFFF', surfaceHi: '#F4F4F7',
+  border: '#E6E6EC', borderSoft: '#EFEFF3',
+  text: '#0B0B12', textDim: '#56565F', textMuted: '#9C9CA6',
+  accent: '#6D49E8', accent2: '#0EA8C8',
+  success: '#15A35C', error: '#E03B3B',
 }
 
 // Cada tenant define ambas variantes. Si una falta, cae al DEFAULT_*.
