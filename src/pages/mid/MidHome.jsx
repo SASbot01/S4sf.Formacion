@@ -13,7 +13,35 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useOutletContext, useParams } from 'react-router-dom'
 import { Image as ImageIcon, X, Trash2, Send, Camera, Move } from 'lucide-react'
 import { loadSession, midFetch } from './midSession'
-import { btnPrimary, btnSecondary, CardHoverStyles, FadeInStyles } from './midUI'
+import { btnPrimary, btnSecondary, CardHoverStyles, FadeInStyles, EmptyTile, Skeleton, SkeletonStyles } from './midUI'
+
+// ─── Helpers visuales locales (derivados, no requieren keys nuevas) ─────
+// Detecta si el fondo del tenant es oscuro para modular la profundidad de las
+// sombras (más presencia en dark, más sutil en light). No toca data ni lógica.
+function isDark(palette) {
+  const hex = (palette?.bg || '').replace('#', '')
+  if (hex.length !== 6) return true
+  const r = parseInt(hex.slice(0, 2), 16)
+  const g = parseInt(hex.slice(2, 4), 16)
+  const b = parseInt(hex.slice(4, 6), 16)
+  return (0.299 * r + 0.587 * g + 0.114 * b) / 255 < 0.5
+}
+
+// Sombra suave en capas para cards/paneles. Tasteful, no flashy.
+function softShadow(palette) {
+  return isDark(palette)
+    ? '0 1px 2px rgba(0,0,0,0.30), 0 8px 24px rgba(0,0,0,0.34)'
+    : '0 1px 2px rgba(16,16,24,0.05), 0 8px 22px rgba(16,16,24,0.07)'
+}
+
+// Uppercase eyebrow para títulos de sección del sidebar.
+function sectionLabelStyle(palette) {
+  return {
+    fontSize: 11, fontWeight: 700, textTransform: 'uppercase',
+    letterSpacing: '0.08em', color: palette.textMuted, marginBottom: 14,
+    display: 'flex', alignItems: 'center', gap: 8,
+  }
+}
 
 export default function MidHome() {
   const { clientSlug } = useParams()
@@ -75,7 +103,7 @@ export default function MidHome() {
   const canPost = isAdmin || (subs && subs.length > 0)
 
   return (
-    <div style={{ maxWidth: 1100, margin: '0 auto', padding: '8px 0 40px' }}>
+    <div style={{ maxWidth: 1100, margin: '0 auto', padding: '8px 0 56px' }}>
       <CardHoverStyles />
       <Cover palette={palette} title={heroTitle} subtitle={heroSubtitle} coverUrl={coverUrl}
         coverPosition={coverPosition}
@@ -83,8 +111,8 @@ export default function MidHome() {
         isAdmin={isAdmin} clientSlug={clientSlug} session={session} onCoverChanged={refreshConfig} />
 
       <div className="mid-skool-grid" style={{
-        display: 'grid', gap: 28, gridTemplateColumns: 'minmax(0,1fr) 300px',
-        marginTop: 24,
+        display: 'grid', gap: 32, gridTemplateColumns: 'minmax(0,1fr) 308px',
+        marginTop: 28, alignItems: 'start',
       }}>
         <div>
           {canPost
@@ -94,14 +122,15 @@ export default function MidHome() {
           {loading ? (
             <>{Array.from({ length: 3 }).map((_, i) => <SkeletonPost key={i} palette={palette} />)}</>
           ) : feed.length === 0 ? (
-            <EmptyState palette={palette} icon="💬">
-              <div style={{ fontSize: 16, fontWeight: 600, color: palette.text, marginBottom: 6 }}>
-                Aún no hay publicaciones
-              </div>
-              <div style={{ fontSize: 14, color: palette.textDim }}>
-                Comparte la primera idea o pregunta con la comunidad.
-              </div>
-            </EmptyState>
+            <div className="mid-fade-in">
+              <FadeInStyles />
+              <EmptyTile
+                palette={palette}
+                icon="💬"
+                title="Aún no hay publicaciones"
+                description="Comparte la primera idea o pregunta con la comunidad y empieza la conversación."
+              />
+            </div>
           ) : (
             <>
               <FadeInStyles />
@@ -116,7 +145,10 @@ export default function MidHome() {
           )}
         </div>
 
-        <aside style={{ display: 'flex', flexDirection: 'column', gap: 16, minWidth: 0 }}>
+        <aside className="mid-sidebar" style={{
+          display: 'flex', flexDirection: 'column', gap: 18, minWidth: 0,
+          position: 'sticky', top: 16,
+        }}>
           <Sidebar palette={palette} clientSlug={clientSlug} users={users}
             memberCount={memberCount} onlineCount={onlineCount} />
         </aside>
@@ -125,9 +157,12 @@ export default function MidHome() {
       <style>{`
         @media (max-width: 900px) {
           .mid-skool-grid { grid-template-columns: 1fr !important; }
+          .mid-sidebar { position: static !important; top: auto !important; }
         }
         /* Mobile FAB para volver al composer rápido. Hidden en desktop. */
-        .mid-fab-composer { display: none; }
+        .mid-fab-composer { display: none; transition: transform .16s cubic-bezier(0.22,0.61,0.36,1), box-shadow .18s ease; }
+        .mid-fab-composer:hover { transform: translateY(-2px) scale(1.04); }
+        .mid-fab-composer:active { transform: scale(0.96); }
         @media (max-width: 700px) {
           .mid-fab-composer { display: inline-grid; }
         }
@@ -163,30 +198,27 @@ function SubscribeToPostCard({ palette, clientSlug }) {
     <div style={{
       background: palette.surface,
       border: `1px dashed ${palette.border}`,
-      borderRadius: 14, padding: 18, marginBottom: 18,
-      display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap',
+      borderRadius: 16, padding: 20, marginBottom: 20,
+      display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap',
+      boxShadow: softShadow(palette),
     }}>
       <div style={{
-        width: 40, height: 40, borderRadius: 10,
-        background: `${palette.accent}1A`, color: palette.accent,
+        width: 44, height: 44, borderRadius: 12,
+        background: `${palette.accent}16`, color: palette.accent,
         display: 'grid', placeItems: 'center', flexShrink: 0,
-        fontSize: 20,
+        fontSize: 20, boxShadow: `inset 0 0 0 1px ${palette.accent}22`,
       }}>🔒</div>
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontWeight: 700, fontSize: 14, color: palette.text }}>
+        <div style={{ fontWeight: 700, fontSize: 14.5, color: palette.text, letterSpacing: '-0.01em' }}>
           Inscríbete para publicar
         </div>
-        <div style={{ fontSize: 13, color: palette.textDim, marginTop: 2 }}>
+        <div style={{ fontSize: 13.5, color: palette.textDim, marginTop: 3, lineHeight: 1.5 }}>
           Puedes leer el tablón, pero para postear y entrar a las comunidades
           necesitas estar suscrito a al menos una formación.
         </div>
       </div>
       <Link to={`/mid/${clientSlug}/formacion`} style={{
-        background: palette.accent,
-        color: palette.bg,
-        padding: '8px 16px', borderRadius: 8, fontWeight: 600,
-        textDecoration: 'none', fontSize: 13, letterSpacing: '-0.01em',
-        flexShrink: 0,
+        ...btnPrimary(palette), flexShrink: 0, textDecoration: 'none',
       }}>Ver formaciones</Link>
     </div>
   )
@@ -250,10 +282,11 @@ function Composer({ palette, clientSlug, session, onPosted }) {
   return (
     <div style={{
       background: palette.surface, border: `1px solid ${palette.border}`,
-      borderRadius: 14, padding: 16, marginBottom: 18,
+      borderRadius: 16, padding: 18, marginBottom: 20,
+      boxShadow: softShadow(palette),
     }}>
-      <div style={{ display: 'flex', gap: 10 }}>
-        <Avatar url={session.user?.avatar_url} name={userName} palette={palette} size={40} />
+      <div style={{ display: 'flex', gap: 12 }}>
+        <Avatar url={session.user?.avatar_url} name={userName} palette={palette} size={42} />
         <textarea
           id="mid-composer-textarea"
           value={body}
@@ -275,7 +308,7 @@ function Composer({ palette, clientSlug, session, onPosted }) {
       </div>
 
       {images.length > 0 && (
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 10, marginLeft: 50 }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 12, marginLeft: 54 }}>
           {images.map((img, i) => (
             <div key={i} style={{ position: 'relative' }}>
               <img src={img.url} alt="" style={{
@@ -299,7 +332,7 @@ function Composer({ palette, clientSlug, session, onPosted }) {
 
       <div style={{
         display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-        marginTop: 10, marginLeft: 50, gap: 8, flexWrap: 'wrap',
+        marginTop: 12, marginLeft: 54, gap: 8, flexWrap: 'wrap',
       }}>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
           <button onClick={() => fileRef.current?.click()} disabled={uploading || posting}
@@ -332,10 +365,11 @@ function AnnouncementCard({ a, palette, tenantName }) {
     <article className="mid-card-hover" style={{
       background: palette.surface, border: `1px solid ${palette.accent}30`,
       borderLeft: `3px solid ${palette.accent}`,
-      borderRadius: 14, padding: 22, marginBottom: 14,
+      borderRadius: 16, padding: 24, marginBottom: 16,
+      boxShadow: softShadow(palette),
     }}>
-      <header style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
-        <Avatar name={tenantName} palette={palette} size={36} bgOverride={palette.accent} colorOverride={palette.bg} />
+      <header style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 14 }}>
+        <Avatar name={tenantName} palette={palette} size={38} bgOverride={palette.accent} colorOverride={palette.bg} />
         <div style={{ minWidth: 0 }}>
           <div style={{ fontWeight: 700, fontSize: 14, letterSpacing: '-0.01em' }}>
             {tenantName} <span style={{
@@ -353,8 +387,8 @@ function AnnouncementCard({ a, palette, tenantName }) {
           </div>
         </div>
       </header>
-      {a.title && <h3 style={{ margin: '0 0 8px', fontSize: 17, fontWeight: 700, letterSpacing: '-0.01em' }}>{a.title}</h3>}
-      <p style={{ margin: 0, fontSize: 14.5, lineHeight: 1.6, color: palette.text, whiteSpace: 'pre-wrap' }}>
+      {a.title && <h3 style={{ margin: '0 0 8px', fontSize: 18, fontWeight: 700, letterSpacing: '-0.02em', color: palette.text }}>{a.title}</h3>}
+      <p style={{ margin: 0, fontSize: 14.5, lineHeight: 1.65, color: palette.text, whiteSpace: 'pre-wrap' }}>
         {a.body}
       </p>
     </article>
@@ -383,11 +417,12 @@ function PostCard({ post, palette, clientSlug, sessionUserId, onDeleted }) {
   return (
     <article className="mid-card-hover" style={{
       background: palette.surface, border: `1px solid ${palette.border}`,
-      borderRadius: 14, padding: 22, marginBottom: 14,
+      borderRadius: 16, padding: 24, marginBottom: 16,
+      boxShadow: softShadow(palette),
     }}>
-      <header style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
+      <header style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 14 }}>
         <Link to={`/mid/${clientSlug}/perfil/${author.id || ''}`} style={{ textDecoration: 'none' }}>
-          <Avatar url={author.avatar_url} name={author.name || author.email} palette={palette} size={36} />
+          <Avatar url={author.avatar_url} name={author.name || author.email} palette={palette} size={38} />
         </Link>
         <div style={{ flex: 1, minWidth: 0 }}>
           <Link to={`/mid/${clientSlug}/perfil/${author.id || ''}`} style={{
@@ -402,11 +437,16 @@ function PostCard({ post, palette, clientSlug, sessionUserId, onDeleted }) {
               fontWeight: 700, letterSpacing: '0.04em',
             }}>ADMIN</span>
           )}
-          <div style={{ fontSize: 12, color: palette.textMuted, marginTop: 2 }}>
+          <div style={{ fontSize: 12, color: palette.textMuted, marginTop: 3, display: 'flex', alignItems: 'center', gap: 8 }}>
             {typeof author.points === 'number' && (
-              <span style={{ marginRight: 8 }}>🏆 {author.points} pts</span>
+              <span style={{
+                display: 'inline-flex', alignItems: 'center', gap: 4,
+                padding: '1px 8px', borderRadius: 999,
+                background: `${palette.accent}14`, color: palette.accent,
+                fontWeight: 700, fontSize: 11,
+              }}>🏆 {author.points} pts</span>
             )}
-            {date}
+            <span>{date}</span>
           </div>
         </div>
         {isMine && (
@@ -418,17 +458,18 @@ function PostCard({ post, palette, clientSlug, sessionUserId, onDeleted }) {
             }}><Trash2 size={14} /></button>
         )}
       </header>
-      {post.title && <h3 style={{ margin: '0 0 8px', fontSize: 17, fontWeight: 700 }}>{post.title}</h3>}
-      <p style={{ margin: 0, fontSize: 14.5, lineHeight: 1.6, color: palette.text, whiteSpace: 'pre-wrap' }}>
+      {post.title && <h3 style={{ margin: '0 0 8px', fontSize: 18, fontWeight: 700, letterSpacing: '-0.02em', color: palette.text }}>{post.title}</h3>}
+      <p style={{ margin: 0, fontSize: 14.5, lineHeight: 1.65, color: palette.text, whiteSpace: 'pre-wrap' }}>
         {post.body}
       </p>
       {Array.isArray(post.images) && post.images.length > 0 && (
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 14 }}>
           {post.images.map((img, i) => (
             <a key={i} href={img.url} target="_blank" rel="noopener noreferrer" style={{ display: 'block' }}>
               <img src={img.url} alt="" style={{
-                maxWidth: 280, maxHeight: 220, borderRadius: 10,
+                maxWidth: 280, maxHeight: 220, borderRadius: 12,
                 border: `1px solid ${palette.border}`, display: 'block',
+                boxShadow: softShadow(palette),
               }} />
             </a>
           ))}
@@ -444,39 +485,45 @@ function PublicHero({ clientSlug, palette, theme, heroTitle, heroSubtitle, cover
   return (
     <div>
       <section style={{
-        position: 'relative', marginTop: 8, marginBottom: 24, borderRadius: 18, overflow: 'hidden',
-        minHeight: 320,
+        position: 'relative', marginTop: 8, marginBottom: 28, borderRadius: 20, overflow: 'hidden',
+        minHeight: 340,
         background: coverUrl
-          ? `linear-gradient(180deg, rgba(0,0,0,0.3) 50%, rgba(0,0,0,0.6) 100%), url(${coverUrl}) center ${coverPosition}%/cover no-repeat`
-          : `linear-gradient(135deg, ${palette.accent}55 0%, ${(palette.accent2 || palette.accent)}25 100%)`,
+          ? `linear-gradient(180deg, rgba(0,0,0,0.18) 0%, rgba(0,0,0,0.32) 50%, rgba(0,0,0,0.68) 100%), url(${coverUrl}) center ${coverPosition}%/cover no-repeat`
+          : `radial-gradient(120% 140% at 0% 0%, ${palette.accent}55 0%, transparent 55%), linear-gradient(135deg, ${palette.accent}48 0%, ${(palette.accent2 || palette.accent)}22 100%)`,
+        boxShadow: softShadow(palette),
         display: 'flex', flexDirection: 'column', justifyContent: 'flex-end',
-        padding: 36,
+        padding: 44,
       }}>
         <div style={{ maxWidth: 700, color: coverUrl ? '#fff' : palette.text }}>
           <div style={{
-            display: 'inline-flex', alignItems: 'center', gap: 6,
-            padding: '5px 12px', borderRadius: 999,
-            background: 'rgba(0,0,0,0.35)', color: '#fff',
-            fontSize: 12, marginBottom: 16, fontWeight: 500,
+            display: 'inline-flex', alignItems: 'center', gap: 7,
+            padding: '6px 13px', borderRadius: 999,
+            background: 'rgba(0,0,0,0.38)', color: '#fff',
+            border: '1px solid rgba(255,255,255,0.16)',
+            fontSize: 12, marginBottom: 18, fontWeight: 600, letterSpacing: '0.01em',
             backdropFilter: 'blur(8px)',
           }}>
-            <span style={{ width: 6, height: 6, borderRadius: '50%', background: palette.accent }} />
+            <span style={{ width: 6, height: 6, borderRadius: '50%', background: palette.accent, boxShadow: `0 0 8px ${palette.accent}` }} />
             Tablón privado
           </div>
           <h1 style={{
-            fontSize: 'clamp(2.2rem, 4.5vw, 3.2rem)',
-            letterSpacing: '-0.03em', margin: '0 0 14px',
-            fontWeight: 700, lineHeight: 1.05, textShadow: coverUrl ? '0 2px 8px rgba(0,0,0,0.3)' : 'none',
+            fontSize: 'clamp(2.3rem, 4.5vw, 3.3rem)',
+            letterSpacing: '-0.035em', margin: '0 0 16px',
+            fontWeight: 800, lineHeight: 1.04, textShadow: coverUrl ? '0 2px 12px rgba(0,0,0,0.35)' : 'none',
           }}>{heroTitle}</h1>
           <p style={{
-            fontSize: 17, opacity: 0.92, maxWidth: 580,
-            lineHeight: 1.5, margin: '0 0 24px', letterSpacing: '-0.01em',
+            fontSize: 17.5, opacity: 0.94, maxWidth: 580,
+            lineHeight: 1.55, margin: '0 0 28px', letterSpacing: '-0.01em',
+            textShadow: coverUrl ? '0 1px 6px rgba(0,0,0,0.3)' : 'none',
           }}>{heroSubtitle}</p>
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
             <Link to={`/mid/${clientSlug}/login`} style={{
-              background: palette.accent, color: theme === 'light' ? '#FFFFFF' : palette.bg,
-              padding: '13px 26px', borderRadius: 10, fontWeight: 600,
+              background: palette.accent,
+              backgroundImage: 'linear-gradient(180deg, rgba(255,255,255,0.16), rgba(255,255,255,0) 48%, rgba(0,0,0,0.08))',
+              color: theme === 'light' ? '#FFFFFF' : palette.bg,
+              padding: '14px 28px', borderRadius: 12, fontWeight: 650,
               textDecoration: 'none', fontSize: 15, letterSpacing: '-0.01em',
+              boxShadow: `0 1px 2px rgba(0,0,0,0.18), 0 10px 26px ${palette.accent}48`,
             }}>Acceder a la comunidad</Link>
           </div>
         </div>
@@ -540,13 +587,14 @@ function Cover({ palette, title, subtitle, coverUrl, coverPosition = 50, memberC
 
   return (
     <div className="mid-cover" style={{
-      position: 'relative', borderRadius: 18, overflow: 'hidden',
-      minHeight: 240, marginTop: 8,
+      position: 'relative', borderRadius: 20, overflow: 'hidden',
+      minHeight: 248, marginTop: 8,
       background: coverUrl
-        ? `linear-gradient(180deg, rgba(0,0,0,0.25) 50%, rgba(0,0,0,0.6) 100%), url(${coverUrl}) center ${localPos}%/cover no-repeat`
-        : `linear-gradient(135deg, ${palette.accent} 0%, ${palette.accent2 || palette.accent} 100%)`,
+        ? `linear-gradient(180deg, rgba(0,0,0,0.12) 0%, rgba(0,0,0,0.28) 52%, rgba(0,0,0,0.66) 100%), url(${coverUrl}) center ${localPos}%/cover no-repeat`
+        : `radial-gradient(110% 130% at 100% 0%, ${(palette.accent2 || palette.accent)} 0%, transparent 60%), linear-gradient(135deg, ${palette.accent} 0%, ${palette.accent2 || palette.accent} 100%)`,
+      boxShadow: softShadow(palette),
       display: 'flex', flexDirection: 'column', justifyContent: 'flex-end',
-      padding: 28,
+      padding: 32,
       color: '#fff',
     }}>
       <style>{`
@@ -624,15 +672,16 @@ function Cover({ palette, title, subtitle, coverUrl, coverPosition = 50, memberC
         </>
       )}
       <h1 style={{
-        margin: 0, fontSize: 'clamp(1.7rem, 3.2vw, 2.4rem)',
-        fontWeight: 800, letterSpacing: '-0.025em', lineHeight: 1.1,
-        textShadow: '0 2px 8px rgba(0,0,0,0.3)',
+        margin: 0, fontSize: 'clamp(1.75rem, 3.2vw, 2.5rem)',
+        fontWeight: 800, letterSpacing: '-0.03em', lineHeight: 1.08,
+        textShadow: '0 2px 12px rgba(0,0,0,0.35)',
       }}>{title}</h1>
       <p style={{
-        margin: '8px 0 14px', fontSize: 15, opacity: 0.92, maxWidth: 600,
-        textShadow: '0 1px 4px rgba(0,0,0,0.3)',
+        margin: '10px 0 18px', fontSize: 15.5, opacity: 0.94, maxWidth: 600,
+        lineHeight: 1.5,
+        textShadow: '0 1px 6px rgba(0,0,0,0.3)',
       }}>{subtitle}</p>
-      <div style={{ display: 'flex', gap: 18, flexWrap: 'wrap', fontSize: 13, fontWeight: 600 }}>
+      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', fontSize: 13, fontWeight: 600 }}>
         <Stat label="miembros" value={memberCount} />
         <Stat label="online" value={onlineCount} dotColor="#10b981" />
         <Stat label="publicaciones" value={postCount} />
@@ -643,10 +692,15 @@ function Cover({ palette, title, subtitle, coverUrl, coverPosition = 50, memberC
 
 function Stat({ label, value, dotColor }) {
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#fff' }}>
-      {dotColor && <span style={{ width: 7, height: 7, borderRadius: '50%', background: dotColor }} />}
-      <span style={{ fontWeight: 700 }}>{value}</span>
-      <span style={{ opacity: 0.85, fontWeight: 500 }}>{label}</span>
+    <div style={{
+      display: 'flex', alignItems: 'center', gap: 7, color: '#fff',
+      padding: '6px 13px', borderRadius: 999,
+      background: 'rgba(0,0,0,0.30)', border: '1px solid rgba(255,255,255,0.14)',
+      backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)',
+    }}>
+      {dotColor && <span style={{ width: 7, height: 7, borderRadius: '50%', background: dotColor, boxShadow: `0 0 7px ${dotColor}` }} />}
+      <span style={{ fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>{value}</span>
+      <span style={{ opacity: 0.82, fontWeight: 500 }}>{label}</span>
     </div>
   )
 }
@@ -655,38 +709,20 @@ function SkeletonPost({ palette }) {
   return (
     <div style={{
       background: palette.surface, border: `1px solid ${palette.borderSoft || palette.border}`,
-      borderRadius: 14, padding: 22, marginBottom: 14, height: 150,
+      borderRadius: 16, padding: 24, marginBottom: 16, height: 156,
+      boxShadow: softShadow(palette),
     }}>
-      <div style={{ display: 'flex', gap: 10, marginBottom: 14 }}>
-        <div style={{ width: 36, height: 36, borderRadius: '50%', background: palette.surfaceHi }} />
+      <SkeletonStyles />
+      <div style={{ display: 'flex', gap: 12, marginBottom: 16 }}>
+        <Skeleton palette={palette} width={38} height={38} radius="50%" />
         <div style={{ flex: 1 }}>
-          <div style={{ width: '40%', height: 12, background: palette.surfaceHi, borderRadius: 6, marginBottom: 6 }} />
-          <div style={{ width: '25%', height: 10, background: palette.surfaceHi, borderRadius: 6 }} />
+          <Skeleton palette={palette} width="40%" height={12} style={{ marginBottom: 7 }} />
+          <Skeleton palette={palette} width="25%" height={10} />
         </div>
       </div>
-      <div style={{ width: '70%', height: 14, background: palette.surfaceHi, borderRadius: 6, marginBottom: 10 }} />
-      <div style={{ width: '95%', height: 12, background: palette.surfaceHi, borderRadius: 6, marginBottom: 5 }} />
-      <div style={{ width: '88%', height: 12, background: palette.surfaceHi, borderRadius: 6 }} />
-    </div>
-  )
-}
-
-function EmptyState({ palette, icon, children }) {
-  return (
-    <div style={{
-      padding: '56px 24px', textAlign: 'center',
-      color: palette.textMuted, border: `1px dashed ${palette.border}`,
-      borderRadius: 14, fontSize: 14, background: palette.surface,
-    }}>
-      {icon && (
-        <div style={{
-          fontSize: 36, marginBottom: 14, opacity: 0.6,
-          display: 'inline-grid', placeItems: 'center',
-          width: 64, height: 64, borderRadius: 16,
-          background: `${palette.accent}15`,
-        }}>{icon}</div>
-      )}
-      {children}
+      <Skeleton palette={palette} width="70%" height={14} style={{ marginBottom: 11 }} />
+      <Skeleton palette={palette} width="95%" height={12} style={{ marginBottom: 6 }} />
+      <Skeleton palette={palette} width="88%" height={12} />
     </div>
   )
 }
@@ -701,85 +737,95 @@ function Sidebar({ palette, clientSlug, users, memberCount, onlineCount }) {
     return (users || []).slice(0, 5)
   }, [users])
 
+  // Medallas para los 3 primeros del ranking (Skool-like).
+  const medal = ['🥇', '🥈', '🥉']
+
+  const panelStyle = {
+    background: palette.surface, border: `1px solid ${palette.border}`,
+    borderRadius: 16, padding: 18, boxShadow: softShadow(palette),
+  }
+
   return (
     <>
-      <div style={{
-        background: palette.surface, border: `1px solid ${palette.border}`,
-        borderRadius: 14, padding: 18,
-      }}>
-        <div style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: palette.textMuted, marginBottom: 12 }}>
-          Ranking
-        </div>
+      <div style={panelStyle}>
+        <div style={sectionLabelStyle(palette)}>Ranking</div>
         {topRanked.length === 0 ? (
           <div style={{ fontSize: 13, color: palette.textMuted }}>Sin miembros todavía.</div>
         ) : topRanked.map((u, i) => (
-          <Link key={u.id} to={`/mid/${clientSlug}/perfil/${u.id}`} style={{
-            display: 'flex', alignItems: 'center', gap: 8, padding: '6px 0',
-            textDecoration: 'none', color: palette.text,
-          }}>
+          <Link key={u.id} to={`/mid/${clientSlug}/perfil/${u.id}`}
+            className="mid-rank-row"
+            style={{
+              display: 'flex', alignItems: 'center', gap: 10, padding: '7px 8px',
+              margin: '0 -8px', borderRadius: 10,
+              textDecoration: 'none', color: palette.text,
+              transition: 'background .15s ease',
+            }}>
             <span style={{
-              width: 20, fontSize: 12, fontWeight: 700, color: palette.textMuted,
-              textAlign: 'center',
-            }}>{i + 1}</span>
-            <Avatar url={u.avatar_url} name={u.name || u.email} palette={palette} size={28} />
+              width: 22, fontSize: i < 3 ? 15 : 12, fontWeight: 700,
+              color: palette.textMuted, textAlign: 'center',
+              fontVariantNumeric: 'tabular-nums',
+            }}>{i < 3 ? medal[i] : i + 1}</span>
+            <Avatar url={u.avatar_url} name={u.name || u.email} palette={palette} size={30} />
             <span style={{
-              flex: 1, fontSize: 13, fontWeight: 500,
+              flex: 1, fontSize: 13.5, fontWeight: 600,
               overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
             }}>{u.name || u.email}</span>
             {typeof u.points === 'number' && (
-              <span style={{ fontSize: 12, color: palette.accent, fontWeight: 700 }}>
-                {u.points}
-              </span>
+              <span style={{
+                fontSize: 11.5, color: palette.accent, fontWeight: 700,
+                padding: '2px 8px', borderRadius: 999, background: `${palette.accent}14`,
+                fontVariantNumeric: 'tabular-nums',
+              }}>{u.points}</span>
             )}
           </Link>
         ))}
       </div>
 
-      <div style={{
-        background: palette.surface, border: `1px solid ${palette.border}`,
-        borderRadius: 14, padding: 18,
-      }}>
-        <div style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: palette.textMuted, marginBottom: 12 }}>
-          Estadísticas
-        </div>
+      <div style={panelStyle}>
+        <div style={sectionLabelStyle(palette)}>Estadísticas</div>
         <StatRow palette={palette} label="Miembros" value={memberCount} />
         <StatRow palette={palette} label="Online" value={onlineCount} dot="#10b981" />
       </div>
 
-      <div style={{
-        background: palette.surface, border: `1px solid ${palette.border}`,
-        borderRadius: 14, padding: 18,
-      }}>
-        <div style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: palette.textMuted, marginBottom: 12 }}>
-          Atajos
-        </div>
+      <div style={panelStyle}>
+        <div style={sectionLabelStyle(palette)}>Atajos</div>
         <SidebarLink palette={palette} to={`/mid/${clientSlug}/perfil`}>👤 Mi perfil</SidebarLink>
         <SidebarLink palette={palette} to={`/mid/${clientSlug}/comunidad`}>💬 Chat en vivo</SidebarLink>
         <SidebarLink palette={palette} to={`/mid/${clientSlug}/formacion`}>🎓 Classroom</SidebarLink>
         <SidebarLink palette={palette} to={`/mid/${clientSlug}/calendario`}>📅 Calendario</SidebarLink>
       </div>
+
+      <style>{`
+        .mid-rank-row:hover { background: ${palette.surfaceHi}; }
+        .mid-shortcut:hover { background: ${palette.surfaceHi}; }
+        .mid-shortcut { transition: background .15s ease, transform .15s ease; }
+        .mid-shortcut:hover { transform: translateX(2px); }
+        @media (prefers-reduced-motion: reduce) {
+          .mid-shortcut:hover { transform: none; }
+        }
+      `}</style>
     </>
   )
 }
 
 function StatRow({ palette, label, value, dot }) {
   return (
-    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '5px 0', fontSize: 14 }}>
-      <span style={{ display: 'flex', alignItems: 'center', gap: 6, color: palette.textDim }}>
-        {dot && <span style={{ width: 7, height: 7, borderRadius: '50%', background: dot }} />}
+    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 0', fontSize: 14 }}>
+      <span style={{ display: 'flex', alignItems: 'center', gap: 7, color: palette.textDim }}>
+        {dot && <span style={{ width: 7, height: 7, borderRadius: '50%', background: dot, boxShadow: `0 0 6px ${dot}` }} />}
         {label}
       </span>
-      <span style={{ fontWeight: 700, color: palette.text }}>{value}</span>
+      <span style={{ fontWeight: 700, color: palette.text, fontVariantNumeric: 'tabular-nums' }}>{value}</span>
     </div>
   )
 }
 
 function SidebarLink({ palette, to, children }) {
   return (
-    <Link to={to} style={{
-      display: 'block', padding: '8px 10px', borderRadius: 8,
-      textDecoration: 'none', color: palette.text, fontSize: 14, fontWeight: 500,
-      marginBottom: 2,
+    <Link to={to} className="mid-shortcut" style={{
+      display: 'block', padding: '9px 10px', margin: '0 -10px', borderRadius: 10,
+      textDecoration: 'none', color: palette.text, fontSize: 14, fontWeight: 550,
+      marginBottom: 1,
     }}>{children}</Link>
   )
 }

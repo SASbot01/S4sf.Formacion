@@ -121,11 +121,18 @@ export default function MidCurso() {
   )
   if (!route) {
     return (
-      <div style={{ padding: 24 }}>
-        <Link to={`/mid/${clientSlug}/formacion`} style={{ color: palette.accent, textDecoration: 'none', fontSize: 14 }}>
-          ← Volver a Formaciones
+      <div style={{ maxWidth: 1000, margin: '0 auto', padding: '8px 0 40px' }}>
+        <Link to={`/mid/${clientSlug}/formacion`} style={{
+          color: palette.textDim, textDecoration: 'none', fontSize: 13.5, fontWeight: 550,
+          display: 'inline-flex', alignItems: 'center', gap: 6, marginBottom: 18,
+          padding: '5px 11px 5px 8px', borderRadius: 999,
+          background: palette.surface, border: `1px solid ${palette.borderSoft}`,
+        }}>
+          <ArrowLeft size={14} /> Formaciones
         </Link>
-        <p style={{ color: palette.textMuted, marginTop: 18 }}>Formación no encontrada.</p>
+        <EmptyTile palette={palette} icon="🔍"
+          title="Formación no encontrada"
+          description="Esta formación no existe o ya no está disponible." />
       </div>
     )
   }
@@ -136,9 +143,15 @@ export default function MidCurso() {
   return (
     <div style={{ maxWidth: 1000, margin: '0 auto', padding: '8px 0 40px' }}>
       <Link to={`/mid/${clientSlug}/formacion`} style={{
-        color: palette.textDim, textDecoration: 'none', fontSize: 13.5,
-        display: 'inline-flex', alignItems: 'center', gap: 6, marginBottom: 14,
-      }}>
+        color: palette.textDim, textDecoration: 'none', fontSize: 13.5, fontWeight: 550,
+        display: 'inline-flex', alignItems: 'center', gap: 6, marginBottom: 16,
+        padding: '5px 11px 5px 8px', borderRadius: 999,
+        background: palette.surface, border: `1px solid ${palette.borderSoft}`,
+        transition: 'color .15s ease, border-color .15s ease, transform .15s ease',
+      }}
+        onMouseEnter={e => { e.currentTarget.style.color = palette.text; e.currentTarget.style.borderColor = palette.border; e.currentTarget.style.transform = 'translateX(-2px)' }}
+        onMouseLeave={e => { e.currentTarget.style.color = palette.textDim; e.currentTarget.style.borderColor = palette.borderSoft; e.currentTarget.style.transform = 'none' }}
+      >
         <ArrowLeft size={14} /> Formaciones
       </Link>
 
@@ -147,38 +160,62 @@ export default function MidCurso() {
 
       {/* ── Header / cover ────────────────────────────────────────────── */}
       <section style={{
-        borderRadius: 18, overflow: 'hidden', minHeight: 200, marginBottom: 24,
+        position: 'relative', borderRadius: 20, overflow: 'hidden', minHeight: 220, marginBottom: 24,
         background: route.image_url
-          ? `linear-gradient(180deg, rgba(0,0,0,0.3) 50%, rgba(0,0,0,0.65) 100%), url(${route.image_url}) center/cover`
-          : `linear-gradient(135deg, ${palette.accent} 0%, ${palette.accent2 || palette.accent} 100%)`,
-        padding: 28, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end',
+          ? `linear-gradient(180deg, rgba(0,0,0,0.18) 0%, rgba(0,0,0,0.42) 55%, rgba(0,0,0,0.78) 100%), url(${route.image_url}) center/cover`
+          : `radial-gradient(120% 140% at 85% 0%, ${palette.accent2 || palette.accent} 0%, ${palette.accent} 55%, ${palette.accent} 100%)`,
+        padding: 'clamp(22px, 4vw, 34px)', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end',
         color: '#fff',
+        border: `1px solid ${palette.border}`,
+        boxShadow: '0 1px 3px rgba(0,0,0,0.12), 0 18px 44px rgba(0,0,0,0.20)',
       }}>
-        <h1 style={{
-          margin: 0, fontSize: 'clamp(1.6rem, 3vw, 2.3rem)', fontWeight: 800,
-          letterSpacing: '-0.025em', textShadow: '0 2px 10px rgba(0,0,0,0.35)',
-        }}>{route.name}</h1>
-        {route.description && (
-          <p style={{
-            margin: '10px 0 0', fontSize: 15, maxWidth: 720, opacity: 0.92,
-            textShadow: '0 1px 4px rgba(0,0,0,0.3)',
-          }}>{route.description}</p>
+        {!route.image_url && (
+          <div aria-hidden style={{
+            position: 'absolute', inset: 0, pointerEvents: 'none',
+            background: 'linear-gradient(180deg, rgba(255,255,255,0.16), rgba(255,255,255,0) 30%, rgba(0,0,0,0.18))',
+            mixBlendMode: 'soft-light',
+          }} />
         )}
+        <div style={{ position: 'relative' }}>
+          <div style={{
+            display: 'inline-flex', alignItems: 'center', gap: 6,
+            fontSize: 11, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase',
+            padding: '4px 11px', borderRadius: 999, marginBottom: 12,
+            background: 'rgba(255,255,255,0.16)', backdropFilter: 'blur(6px)',
+            WebkitBackdropFilter: 'blur(6px)', border: '1px solid rgba(255,255,255,0.22)',
+            color: 'rgba(255,255,255,0.95)',
+          }}>
+            {route.access_type === 'paid' ? <Lock size={12} /> : <BookOpen size={12} />}
+            {route.access_type === 'paid' ? 'Formación premium' : 'Formación'}
+          </div>
+          <h1 style={{
+            margin: 0, fontSize: 'clamp(1.65rem, 3.2vw, 2.4rem)', fontWeight: 800,
+            lineHeight: 1.1, letterSpacing: '-0.03em', textShadow: '0 2px 14px rgba(0,0,0,0.4)',
+          }}>{route.name}</h1>
+          {route.description && (
+            <p style={{
+              margin: '12px 0 0', fontSize: 15, maxWidth: 720, lineHeight: 1.5,
+              color: 'rgba(255,255,255,0.92)',
+              textShadow: '0 1px 6px rgba(0,0,0,0.35)',
+            }}>{route.description}</p>
+          )}
+        </div>
       </section>
 
       {/* ── Stats + suscripción ────────────────────────────────────────── */}
       <section style={{
         display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-        gap: 16, marginBottom: 28, flexWrap: 'wrap',
+        gap: 16, marginBottom: route.subscribed && route.totalLessons > 0 ? 14 : 28, flexWrap: 'wrap',
         background: palette.surface, border: `1px solid ${palette.border}`,
-        borderRadius: 14, padding: '16px 20px',
+        borderRadius: 16, padding: '16px 20px',
+        boxShadow: '0 1px 2px rgba(0,0,0,0.04)',
       }}>
-        <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap' }}>
-          <Metric palette={palette} icon={<BookOpen size={15} />}
+        <div style={{ display: 'flex', gap: 28, flexWrap: 'wrap' }}>
+          <Metric palette={palette} icon={<BookOpen size={17} />}
             value={`${formations.length} fase${formations.length !== 1 ? 's' : ''}`}
             label={`${route.totalLessons || 0} lecciones`} />
           {route.subscribed && (
-            <Metric palette={palette} icon={<Trophy size={15} />}
+            <Metric palette={palette} icon={<Trophy size={17} />}
               value={`${pct}%`}
               label={`${route.completedLessons || 0}/${route.totalLessons || 0} completadas`} />
           )}
@@ -223,7 +260,21 @@ export default function MidCurso() {
       </section>
 
       {route.subscribed && route.totalLessons > 0 && (
-        <ProgressBar palette={palette} pct={pct} />
+        <div style={{ marginBottom: 28 }}>
+          <div style={{
+            display: 'flex', justifyContent: 'space-between', alignItems: 'baseline',
+            marginBottom: 8,
+          }}>
+            <span style={{
+              fontSize: 11, fontWeight: 700, color: palette.textMuted,
+              textTransform: 'uppercase', letterSpacing: '0.08em',
+            }}>Tu progreso</span>
+            <span style={{ fontSize: 12.5, fontWeight: 700, color: palette.textDim }}>
+              {route.completedLessons || 0}/{route.totalLessons || 0} · <span style={{ color: pct >= 100 ? palette.success : palette.accent }}>{pct}%</span>
+            </span>
+          </div>
+          <ProgressBar palette={palette} pct={pct} />
+        </div>
       )}
 
       {/* ── Fases / módulos / lecciones ─────────────────────────────────── */}
@@ -267,26 +318,35 @@ export default function MidCurso() {
 
 function Metric({ palette, icon, value, label }) {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: palette.textDim, fontSize: 12, fontWeight: 600 }}>
-        {icon} <span>{value}</span>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 11 }}>
+      <span style={{
+        width: 34, height: 34, borderRadius: 10, flexShrink: 0,
+        display: 'grid', placeItems: 'center',
+        background: `${palette.accent}14`, color: palette.accent,
+        boxShadow: `inset 0 0 0 1px ${palette.accent}24`,
+      }}>{icon}</span>
+      <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+        <span style={{ fontSize: 14.5, fontWeight: 700, color: palette.text, letterSpacing: '-0.01em', lineHeight: 1.2 }}>{value}</span>
+        <span style={{ fontSize: 12, color: palette.textMuted, marginTop: 1 }}>{label}</span>
       </div>
-      <div style={{ fontSize: 12, color: palette.textMuted, marginTop: 2 }}>{label}</div>
     </div>
   )
 }
 
 function ProgressBar({ palette, pct }) {
+  const done = pct >= 100
   return (
     <div style={{
-      height: 10, background: palette.surfaceHi, borderRadius: 99, overflow: 'hidden',
-      marginBottom: 6,
+      height: 9, background: palette.surfaceHi, borderRadius: 99, overflow: 'hidden',
+      boxShadow: `inset 0 0 0 1px ${palette.borderSoft}`,
     }}>
       <div style={{
-        width: `${pct}%`, height: '100%',
-        background: `linear-gradient(90deg, ${palette.accent}, ${palette.accent2 || palette.accent})`,
-        transition: 'width .4s ease',
-        boxShadow: `0 0 14px ${palette.accent}66`,
+        width: `${pct}%`, height: '100%', borderRadius: 99,
+        background: done
+          ? `linear-gradient(90deg, ${palette.success}, ${palette.success})`
+          : `linear-gradient(90deg, ${palette.accent}, ${palette.accent2 || palette.accent})`,
+        transition: 'width .5s cubic-bezier(0.22,0.61,0.36,1)',
+        boxShadow: `0 0 14px ${(done ? palette.success : palette.accent)}66`,
       }} />
     </div>
   )
@@ -294,34 +354,65 @@ function ProgressBar({ palette, pct }) {
 
 function PhaseCard({ phase, phaseIdx, palette, clientSlug, phaseLocked, onLockedClick }) {
   const modules = phase.modules || []
+  // Resumen de progreso de la fase (puramente visual, derivado de los datos ya cargados).
+  const allLessons = modules.flatMap(m => m.lessons || [])
+  const total = allLessons.length
+  const done = allLessons.filter(l => l.completed).length
+  const phaseComplete = total > 0 && done === total
   return (
     <article style={{
       background: palette.surface, border: `1px solid ${palette.border}`,
-      borderRadius: 14, padding: '20px 24px',
+      borderRadius: 16, padding: 'clamp(18px, 3vw, 24px)',
+      boxShadow: '0 1px 2px rgba(0,0,0,0.04)',
     }}>
-      <header style={{ marginBottom: 12 }}>
-        <div style={{
-          fontSize: 11, fontWeight: 700, color: palette.textMuted,
-          textTransform: 'uppercase', letterSpacing: '0.08em',
+      <header style={{ display: 'flex', alignItems: 'flex-start', gap: 14, marginBottom: 16 }}>
+        <span style={{
+          flexShrink: 0, width: 38, height: 38, borderRadius: 12,
+          display: 'grid', placeItems: 'center',
+          fontSize: 15, fontWeight: 800, letterSpacing: '-0.02em',
+          background: phaseComplete ? `${palette.success}1A` : `${palette.accent}14`,
+          color: phaseComplete ? palette.success : palette.accent,
+          boxShadow: `inset 0 0 0 1px ${(phaseComplete ? palette.success : palette.accent)}30`,
         }}>
-          Fase {phaseIdx}
+          {phaseComplete ? <CheckCircle2 size={19} /> : phaseIdx + 1}
+        </span>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{
+            display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap',
+            fontSize: 11, fontWeight: 700, color: palette.textMuted,
+            textTransform: 'uppercase', letterSpacing: '0.08em',
+          }}>
+            <span>Fase {phaseIdx + 1}</span>
+            {total > 0 && (
+              <span style={{ color: palette.borderSoft }}>·</span>
+            )}
+            {total > 0 && (
+              <span style={{ color: phaseComplete ? palette.success : palette.textMuted, letterSpacing: '0.04em' }}>
+                {done}/{total} lecciones
+              </span>
+            )}
+          </div>
+          <h2 style={{ margin: '4px 0 0', fontSize: 19, fontWeight: 700, letterSpacing: '-0.02em', lineHeight: 1.25 }}>
+            {phase.name}
+          </h2>
+          {phase.description && (
+            <p style={{ margin: '7px 0 0', color: palette.textDim, fontSize: 13.5, lineHeight: 1.55 }}>
+              {phase.description}
+            </p>
+          )}
         </div>
-        <h2 style={{ margin: '4px 0 0', fontSize: 19, fontWeight: 700, letterSpacing: '-0.015em' }}>
-          {phase.name}
-        </h2>
-        {phase.description && (
-          <p style={{ margin: '6px 0 0', color: palette.textDim, fontSize: 13.5, lineHeight: 1.55 }}>
-            {phase.description}
-          </p>
-        )}
       </header>
 
       {modules.length === 0 ? (
-        <div style={{ color: palette.textMuted, fontSize: 13, padding: '8px 0' }}>
+        <div style={{
+          color: palette.textMuted, fontSize: 13, padding: '14px 16px',
+          background: palette.surfaceHi, borderRadius: 10,
+          border: `1px dashed ${palette.border}`,
+        }}>
           Sin módulos publicados.
         </div>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
           {modules.map(m => (
             <ModuleBlock
               key={m.id} mod={m} palette={palette}
@@ -341,10 +432,20 @@ function ModuleBlock({ mod, palette, clientSlug, phaseLocked, onLockedClick }) {
   return (
     <div>
       <div style={{
-        fontSize: 12, fontWeight: 700, color: palette.textMuted,
-        textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 6,
-      }}>{mod.name}</div>
-      <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
+        display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8,
+      }}>
+        <div style={{
+          fontSize: 12, fontWeight: 700, color: palette.textDim,
+          textTransform: 'uppercase', letterSpacing: '0.05em',
+        }}>{mod.name}</div>
+        {lessons.length > 0 && (
+          <span style={{ fontSize: 11.5, color: palette.textMuted, fontWeight: 600 }}>
+            {lessons.length} lecc{lessons.length === 1 ? 'ión' : 'iones'}
+          </span>
+        )}
+        <span style={{ flex: 1, height: 1, background: palette.borderSoft, marginLeft: 2 }} />
+      </div>
+      <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 5 }}>
         {lessons.map((l, idx) => (
           <li key={l.id}>
             <LessonRow
@@ -374,51 +475,74 @@ function LessonRow({ lesson, idx, palette, clientSlug, phaseLocked, onLockedClic
   // de arriba). Si está locked pero unlocked-for-viewer (grant), tratamos
   // la lesson como normal y abrimos el player.
   const opensGate = lessonGated && !phaseLocked
+  const interactive = !locked || opensGate
   const body = (
     <div style={{
       display: 'flex', alignItems: 'center', gap: 12,
-      padding: '12px 14px', borderRadius: 10,
-      background: palette.surfaceHi,
-      color: locked ? palette.textMuted : palette.text,
-      transition: 'background .15s, transform .15s, box-shadow .15s',
-      cursor: locked && !opensGate ? 'default' : 'pointer',
-      border: completed ? `1px solid ${palette.accent}40` : `1px solid transparent`,
+      padding: '11px 14px', borderRadius: 12,
+      background: completed ? `${palette.accent}0D` : palette.surfaceHi,
+      color: locked ? palette.textDim : palette.text,
+      transition: 'background .16s cubic-bezier(0.22,0.61,0.36,1), transform .16s cubic-bezier(0.22,0.61,0.36,1), box-shadow .16s ease, border-color .16s ease',
+      cursor: interactive ? 'pointer' : 'default',
+      border: completed
+        ? `1px solid ${palette.accent}38`
+        : `1px solid ${palette.borderSoft}`,
     }}
     onMouseEnter={e => {
-      if (locked && !opensGate) return
-      e.currentTarget.style.background = palette.surface
-      e.currentTarget.style.transform = 'translateX(4px)'
-      e.currentTarget.style.boxShadow = `0 4px 12px rgba(0,0,0,0.08)`
+      if (!interactive) return
+      e.currentTarget.style.background = completed ? `${palette.accent}14` : palette.surface
+      e.currentTarget.style.transform = 'translateX(3px)'
+      e.currentTarget.style.boxShadow = '0 4px 14px rgba(0,0,0,0.09)'
+      e.currentTarget.style.borderColor = palette.border
     }}
     onMouseLeave={e => {
-      e.currentTarget.style.background = palette.surfaceHi
+      e.currentTarget.style.background = completed ? `${palette.accent}0D` : palette.surfaceHi
       e.currentTarget.style.transform = 'none'
       e.currentTarget.style.boxShadow = 'none'
+      e.currentTarget.style.borderColor = completed ? `${palette.accent}38` : palette.borderSoft
     }}
     >
-      {locked ? (
-        <Lock size={18} style={{ color: palette.textMuted, flexShrink: 0 }} />
-      ) : completed ? (
-        <CheckCircle2 size={18} style={{ color: palette.accent, flexShrink: 0 }} />
-      ) : (
-        <Circle size={18} style={{ color: palette.textMuted, flexShrink: 0 }} />
-      )}
+      {/* Indicador de estado: número por defecto, check si completada, candado si bloqueada */}
       <span style={{
-        width: 22, height: 22, borderRadius: '50%',
-        background: palette.surface, color: palette.textDim,
-        display: 'grid', placeItems: 'center', fontSize: 11, fontWeight: 600,
-        border: `1px solid ${palette.border}`, flexShrink: 0,
-      }}>{idx}</span>
-      <span style={{ flex: 1, fontSize: 14, fontWeight: 500 }}>{lesson.title}</span>
-      {lesson.duration && (
-        <span style={{ color: palette.textMuted, fontSize: 12 }}>{lesson.duration}</span>
+        width: 26, height: 26, borderRadius: '50%', flexShrink: 0,
+        display: 'grid', placeItems: 'center', fontSize: 11.5, fontWeight: 700,
+        background: completed
+          ? palette.accent
+          : locked
+            ? palette.surface
+            : palette.surface,
+        color: completed ? '#fff' : locked ? palette.textMuted : palette.textDim,
+        border: completed
+          ? `1px solid ${palette.accent}`
+          : `1px solid ${palette.border}`,
+        boxShadow: completed ? `0 0 0 3px ${palette.accent}1F` : 'none',
+      }}>
+        {completed ? <CheckCircle2 size={16} /> : locked ? <Lock size={13} /> : idx}
+      </span>
+      <span style={{
+        flex: 1, fontSize: 14, fontWeight: completed ? 500 : 550, lineHeight: 1.35,
+        letterSpacing: '-0.005em',
+        textDecoration: completed ? 'none' : 'none',
+      }}>{lesson.title}</span>
+      {lesson.duration && !locked && (
+        <span style={{
+          flexShrink: 0, color: palette.textMuted, fontSize: 11.5, fontWeight: 600,
+          fontVariantNumeric: 'tabular-nums',
+          padding: '2px 8px', borderRadius: 999,
+          background: palette.bg, border: `1px solid ${palette.borderSoft}`,
+        }}>{lesson.duration}</span>
       )}
       {locked && (
         <span style={{
-          fontSize: 10, fontWeight: 700, padding: '2px 8px', borderRadius: 999,
-          background: palette.border, color: palette.textMuted,
+          flexShrink: 0,
+          display: 'inline-flex', alignItems: 'center', gap: 4,
+          fontSize: 10, fontWeight: 700, padding: '3px 9px', borderRadius: 999,
+          background: `${palette.accent}12`, color: palette.accent,
+          border: `1px solid ${palette.accent}28`,
           textTransform: 'uppercase', letterSpacing: '0.06em',
-        }}>Bloqueado</span>
+        }}>
+          <Lock size={9} /> {opensGate ? 'Desbloquear' : 'Bloqueado'}
+        </span>
       )}
     </div>
   )

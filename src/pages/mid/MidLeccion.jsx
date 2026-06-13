@@ -6,9 +6,9 @@
 
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useOutletContext, useParams } from 'react-router-dom'
-import { ArrowLeft, CheckCircle2, Circle } from 'lucide-react'
+import { ArrowLeft, CheckCircle2, Circle, PlayCircle } from 'lucide-react'
 import { midFetch } from './midSession'
-import { btnPrimary, btnSecondary, Skeleton, SkeletonStyles, EmptyTile } from './midUI'
+import { btnPrimary, btnSecondary, Skeleton, SkeletonStyles, EmptyTile, FadeInStyles } from './midUI'
 
 export default function MidLeccion() {
   const { clientSlug, lessonId } = useParams()
@@ -67,57 +67,97 @@ export default function MidLeccion() {
     } finally { setMarking(false) }
   }
 
+  const dark = isDarkBg(palette)
+
   return (
     <div style={{ maxWidth: 920, margin: '0 auto' }}>
-      <Link to={`/mid/${clientSlug}/formacion`} style={{
-        color: palette.textDim, textDecoration: 'none', fontSize: 14,
-        display: 'inline-flex', alignItems: 'center', gap: 6,
+      <FadeInStyles />
+      <style>{`
+        .mid-lec-back { transition: color .15s cubic-bezier(0.22,0.61,0.36,1), transform .15s cubic-bezier(0.22,0.61,0.36,1); }
+        .mid-lec-back:hover { color: ${palette.text}; }
+        .mid-lec-back:hover .mid-lec-back-arrow { transform: translateX(-3px); }
+        .mid-lec-cta { transition: transform .14s cubic-bezier(0.22,0.61,0.36,1), box-shadow .16s cubic-bezier(0.22,0.61,0.36,1), filter .14s ease; }
+        .mid-lec-cta:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.04); }
+        .mid-lec-cta:active:not(:disabled) { transform: translateY(0); }
+        .mid-lec-cta:disabled { opacity: .65; cursor: default; }
+        @media (prefers-reduced-motion: reduce) {
+          .mid-lec-back, .mid-lec-back-arrow, .mid-lec-cta { transition: none !important; transform: none !important; }
+        }
+      `}</style>
+
+      <Link to={`/mid/${clientSlug}/formacion`} className="mid-lec-back" style={{
+        color: palette.textDim, textDecoration: 'none', fontSize: 13.5, fontWeight: 550,
+        display: 'inline-flex', alignItems: 'center', gap: 7,
       }}>
-        <ArrowLeft size={14} /> Volver a Formaciones
+        <ArrowLeft size={15} className="mid-lec-back-arrow" style={{ transition: 'transform .15s cubic-bezier(0.22,0.61,0.36,1)' }} />
+        Volver a Formaciones
       </Link>
+
       {loading && (
         <>
           <SkeletonStyles />
-          <div style={{ marginTop: 16 }}>
-            <Skeleton palette={palette} width="60%" height={32} style={{ marginBottom: 18 }} />
-            <Skeleton palette={palette} width="100%" height={360} radius={14} style={{ display: 'block', marginBottom: 18 }} />
-            <Skeleton palette={palette} width="100%" height={120} radius={14} style={{ display: 'block' }} />
+          <div style={{ marginTop: 18 }}>
+            <Skeleton palette={palette} width="55%" height={34} style={{ marginBottom: 22 }} />
+            <Skeleton palette={palette} width="100%" height={0} radius={18} style={{ display: 'block', aspectRatio: '16 / 9', marginBottom: 22 }} />
+            <Skeleton palette={palette} width="100%" height={140} radius={16} style={{ display: 'block' }} />
           </div>
         </>
       )}
+
       {err && (
-        <div style={{
-          marginTop: 16, padding: '12px 16px', borderRadius: 10,
-          background: `${palette.error}15`, border: `1px solid ${palette.error}40`,
-          color: palette.error, fontSize: 14,
-        }}>{err}</div>
+        <div className="mid-fade-in" style={{
+          marginTop: 18, padding: '13px 16px', borderRadius: 12,
+          background: `${palette.error}14`, border: `1px solid ${palette.error}38`,
+          color: palette.error, fontSize: 14, fontWeight: 500,
+          display: 'flex', alignItems: 'center', gap: 9,
+        }}>
+          <span style={{
+            flexShrink: 0, width: 7, height: 7, borderRadius: '50%',
+            background: palette.error, boxShadow: `0 0 0 4px ${palette.error}26`,
+          }} />
+          {err}
+        </div>
       )}
+
       {lesson && (
-        <>
-          <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap', margin: '14px 0 20px' }}>
-            <h1 style={{ fontSize: 28, fontWeight: 700, margin: 0, letterSpacing: '-0.025em', flex: 1, minWidth: 240 }}>
-              {lesson.title}
-            </h1>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div className="mid-fade-in">
+          <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap', margin: '18px 0 20px' }}>
+            <div style={{ flex: 1, minWidth: 240 }}>
+              <h1 style={{ fontSize: 'clamp(22px, 5vw, 29px)', fontWeight: 750, margin: 0, letterSpacing: '-0.03em', lineHeight: 1.18, color: palette.text }}>
+                {lesson.title}
+              </h1>
+              <div style={{
+                display: 'inline-flex', alignItems: 'center', gap: 7, marginTop: 11,
+                fontSize: 12.5, fontWeight: 600, padding: '4px 10px 4px 8px', borderRadius: 999,
+                color: lesson.completed ? palette.success : palette.textDim,
+                background: lesson.completed ? `${palette.success}14` : palette.surfaceHi,
+                border: `1px solid ${lesson.completed ? `${palette.success}33` : palette.borderSoft}`,
+              }}>
+                {lesson.completed
+                  ? <><CheckCircle2 size={14} /> Lección completada</>
+                  : <><Circle size={13} /> Lección de la formación</>}
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
               {flash && (
-                <span style={{ fontSize: 13, color: flash.startsWith('Error') ? palette.error : '#10b981', fontWeight: 600 }}>
+                <span className="mid-fade-in" style={{
+                  fontSize: 13, fontWeight: 650,
+                  color: flash.startsWith('Error') ? palette.error : palette.success,
+                }}>
                   {flash}
                 </span>
               )}
               {lesson.completed ? (
-                <button onClick={unmarkComplete} disabled={marking}
-                  style={{ ...btnSecondary(palette), display: 'inline-flex', alignItems: 'center', gap: 6,
-                    background: `${palette.accent}15`, border: `1px solid ${palette.accent}40`, color: palette.accent }}>
+                <button onClick={unmarkComplete} disabled={marking} className="mid-lec-cta"
+                  style={{ ...btnSecondary(palette), display: 'inline-flex', alignItems: 'center', gap: 7,
+                    background: `${palette.success}12`, border: `1px solid ${palette.success}3D`, color: palette.success, fontWeight: 650 }}>
                   <CheckCircle2 size={16} />
                   Completada
                 </button>
               ) : (
-                <button onClick={markComplete} disabled={marking}
-                  style={{
-                    ...btnPrimary(palette), display: 'inline-flex', alignItems: 'center', gap: 6,
-                    background: `linear-gradient(135deg, ${palette.accent}, ${palette.accent2 || palette.accent})`,
-                    boxShadow: `0 4px 14px ${palette.accent}44`, color: '#fff',
-                  }}>
+                <button onClick={markComplete} disabled={marking} className="mid-lec-cta"
+                  style={{ ...btnPrimary(palette) }}>
                   <Circle size={16} /> {marking ? 'Marcando…' : 'Marcar como visto'}
                 </button>
               )}
@@ -126,30 +166,51 @@ export default function MidLeccion() {
 
           {lesson.video_url ? (
             <div style={{
-              aspectRatio: '16 / 9', background: '#000', borderRadius: 14,
-              overflow: 'hidden', marginBottom: 24,
-              border: `1px solid ${palette.border}`,
+              position: 'relative', aspectRatio: '16 / 9', background: '#000',
+              borderRadius: 18, overflow: 'hidden', marginBottom: 26,
+              border: `1px solid ${dark ? 'rgba(255,255,255,0.08)' : palette.border}`,
+              boxShadow: dark
+                ? '0 1px 2px rgba(0,0,0,0.4), 0 24px 60px rgba(0,0,0,0.5)'
+                : '0 2px 6px rgba(16,16,24,0.08), 0 24px 50px rgba(16,16,24,0.14)',
             }}>
               <LessonVideo url={lesson.video_url} />
+              <div aria-hidden style={{
+                position: 'absolute', inset: 0, pointerEvents: 'none',
+                borderRadius: 18, boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.05)',
+              }} />
             </div>
           ) : (
-            <div style={{ marginBottom: 24 }}>
-              <EmptyTile palette={palette} icon="🎥"
+            <div style={{ marginBottom: 26 }}>
+              <EmptyTile palette={palette} icon={<PlayCircle size={30} strokeWidth={1.75} />}
                 title="Vídeo aún no disponible"
                 description="El equipo está preparando el contenido. Vuelve pronto." />
             </div>
           )}
+
           {lesson.description && (
             <div style={{
               background: palette.surface, border: `1px solid ${palette.border}`,
-              borderRadius: 14, padding: 24, color: palette.text,
-              lineHeight: 1.7, fontSize: 15, whiteSpace: 'pre-wrap',
+              borderRadius: 16, padding: 'clamp(20px, 4vw, 28px)', color: palette.text,
+              lineHeight: 1.75, fontSize: 15.5, whiteSpace: 'pre-wrap', wordBreak: 'break-word',
+              maxWidth: 720, boxShadow: dark
+                ? '0 1px 2px rgba(0,0,0,0.22)'
+                : '0 1px 2px rgba(16,16,24,0.04), 0 8px 24px rgba(16,16,24,0.05)',
             }}>{lesson.description}</div>
           )}
-        </>
+        </div>
       )}
     </div>
   )
+}
+
+// Luminancia del bg del tenant: define profundidad de sombras y overlays.
+function isDarkBg(palette) {
+  const hex = (palette.bg || '').replace('#', '')
+  if (hex.length !== 6) return true
+  const r = parseInt(hex.slice(0, 2), 16)
+  const g = parseInt(hex.slice(2, 4), 16)
+  const b = parseInt(hex.slice(4, 6), 16)
+  return (0.299 * r + 0.587 * g + 0.114 * b) / 255 < 0.5
 }
 
 // Player que soporta YouTube, Vimeo, Google Drive y MP4 directo.

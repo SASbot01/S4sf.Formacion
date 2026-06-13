@@ -9,9 +9,9 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useOutletContext, useParams } from 'react-router-dom'
-import { Settings, Plus, CheckCircle2, Lock } from 'lucide-react'
+import { Settings, Plus, CheckCircle2, Lock, BookOpen, GraduationCap } from 'lucide-react'
 import { midFetch } from './midSession'
-import { btnPrimary, btnSecondary, Skeleton, SkeletonStyles, CardHoverStyles, FadeInStyles } from './midUI'
+import { btnPrimary, btnSecondary, Skeleton, SkeletonStyles, CardHoverStyles, FadeInStyles, EmptyTile } from './midUI'
 
 function formatPrice(cents, currency) {
   if (typeof cents !== 'number' || cents <= 0) return null
@@ -104,22 +104,34 @@ export default function MidFormacion() {
     <div style={{ maxWidth: 1100, margin: '0 auto', padding: '8px 0 40px' }}>
       <header style={{
         display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end',
-        marginBottom: 28, flexWrap: 'wrap', gap: 16,
+        marginBottom: 30, flexWrap: 'wrap', gap: 16,
       }}>
-        <div>
-          <h1 style={{ fontSize: 30, fontWeight: 700, margin: '0 0 6px', letterSpacing: '-0.025em' }}>
-            Formaciones
-          </h1>
-          <p style={{ color: palette.textDim, margin: 0, fontSize: 14.5 }}>
-            {isAdmin
-              ? 'Cada formación es una ruta independiente. Los miembros pueden inscribirse y avanzar fase a fase.'
-              : 'Inscríbete a las formaciones que más te interesen y avanza a tu ritmo.'}
-          </p>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 14, minWidth: 0 }}>
+          <div style={{
+            flexShrink: 0,
+            width: 46, height: 46, borderRadius: 14,
+            display: 'grid', placeItems: 'center',
+            color: palette.accent,
+            background: `linear-gradient(145deg, ${palette.accent}1F, ${palette.accent}0A)`,
+            boxShadow: `inset 0 0 0 1px ${palette.accent}2E`,
+          }}>
+            <GraduationCap size={24} strokeWidth={2} />
+          </div>
+          <div style={{ minWidth: 0 }}>
+            <h1 style={{ fontSize: 30, fontWeight: 750, margin: '0 0 5px', letterSpacing: '-0.03em', lineHeight: 1.05 }}>
+              Formaciones
+            </h1>
+            <p style={{ color: palette.textDim, margin: 0, fontSize: 14.5, lineHeight: 1.45 }}>
+              {isAdmin
+                ? 'Cada formación es una ruta independiente. Los miembros pueden inscribirse y avanzar fase a fase.'
+                : 'Inscríbete a las formaciones que más te interesen y avanza a tu ritmo.'}
+            </p>
+          </div>
         </div>
         {isAdmin && (
           <Link to={`/mid/${clientSlug}/formacion/admin`} style={{
             ...btnSecondary(palette), display: 'inline-flex', alignItems: 'center', gap: 6,
-            textDecoration: 'none',
+            textDecoration: 'none', flexShrink: 0,
           }}>
             <Settings size={14} /> Editar formación
           </Link>
@@ -129,18 +141,20 @@ export default function MidFormacion() {
       {loading && (
         <>
           <SkeletonStyles />
-          <div style={{ display: 'grid', gap: 18, gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))' }}>
-            {Array.from({ length: 3 }).map((_, i) => (
+          <div style={{
+            display: 'grid', gap: 12,
+            gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))',
+          }}>
+            {Array.from({ length: 6 }).map((_, i) => (
               <div key={i} style={{
                 background: palette.surface, border: `1px solid ${palette.border}`,
-                borderRadius: 16, overflow: 'hidden',
+                borderRadius: 14, overflow: 'hidden',
               }}>
-                <Skeleton palette={palette} width="100%" height={160} radius={0} style={{ display: 'block' }} />
-                <div style={{ padding: '14px 18px 18px' }}>
-                  <Skeleton palette={palette} width="65%" height={18} style={{ marginBottom: 10 }} />
-                  <Skeleton palette={palette} width="100%" height={12} style={{ marginBottom: 6 }} />
-                  <Skeleton palette={palette} width="90%" height={12} style={{ marginBottom: 14 }} />
-                  <Skeleton palette={palette} width="100%" height={36} radius={8} />
+                <Skeleton palette={palette} width="100%" height={0} radius={0} style={{ display: 'block', aspectRatio: '1 / 1', height: 'auto' }} />
+                <div style={{ padding: '10px 12px 12px' }}>
+                  <Skeleton palette={palette} width="80%" height={14} style={{ marginBottom: 9 }} />
+                  <Skeleton palette={palette} width="45%" height={10} style={{ marginBottom: 11 }} />
+                  <Skeleton palette={palette} width="100%" height={30} radius={9} />
                 </div>
               </div>
             ))}
@@ -149,10 +163,17 @@ export default function MidFormacion() {
       )}
       {err && (
         <div style={{
-          padding: '12px 16px', borderRadius: 10,
-          background: `${palette.error}15`, border: `1px solid ${palette.error}40`,
-          color: palette.error, fontSize: 14,
-        }}>{err}</div>
+          padding: '13px 16px', borderRadius: 12,
+          background: `${palette.error}14`, border: `1px solid ${palette.error}40`,
+          color: palette.error, fontSize: 14, fontWeight: 500,
+          display: 'flex', alignItems: 'center', gap: 8,
+        }}>
+          <span style={{
+            flexShrink: 0, width: 7, height: 7, borderRadius: '50%',
+            background: palette.error, boxShadow: `0 0 8px ${palette.error}99`,
+          }} />
+          {err}
+        </div>
       )}
 
       {!loading && routes.length === 0 && (
@@ -163,7 +184,7 @@ export default function MidFormacion() {
       {routes.length > 0 && <FadeInStyles />}
       {routes.length > 0 && (
         <div style={{
-          display: 'grid', gap: 12,
+          display: 'grid', gap: 14,
           // 160px min → en 393 caben 2 cols (369 ÷ 2 ≈ 178, justo). En
           // desktop hace 5-6 cols cómodamente.
           gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))',
@@ -213,27 +234,45 @@ function CourseCard({ route, palette, clientSlug, isAdmin, hasSession, onSubscri
       aspectRatio: '1 / 1',
       background: route.image_url
         ? `url(${route.image_url}) center/cover`
-        : `linear-gradient(135deg, ${palette.accent} 0%, ${palette.accent2 || palette.accent} 100%)`,
+        : `linear-gradient(140deg, ${palette.accent} 0%, ${palette.accent2 || palette.accent} 100%)`,
       position: 'relative',
       display: 'grid', placeItems: 'center', color: '#fff',
+      borderBottom: `1px solid ${palette.borderSoft}`,
     }}>
       {!route.image_url && (
+        <>
+          {/* Textura sutil para que el monograma no se sienta plano */}
+          <div style={{
+            position: 'absolute', inset: 0,
+            background: 'radial-gradient(120% 90% at 25% 15%, rgba(255,255,255,0.22), rgba(255,255,255,0) 55%), radial-gradient(100% 80% at 85% 100%, rgba(0,0,0,0.20), rgba(0,0,0,0) 60%)',
+          }} />
+          <div style={{
+            position: 'relative',
+            fontSize: 46, fontWeight: 850, letterSpacing: '-0.05em',
+            textShadow: '0 2px 10px rgba(0,0,0,0.22)',
+          }}>{(route.name || '?').charAt(0).toUpperCase()}</div>
+        </>
+      )}
+      {/* Velo inferior para legibilidad de badges sobre imágenes claras */}
+      {route.image_url && (
         <div style={{
-          fontSize: 44, fontWeight: 800, letterSpacing: '-0.04em',
-          textShadow: '0 2px 8px rgba(0,0,0,0.2)',
-        }}>{(route.name || '?').charAt(0).toUpperCase()}</div>
+          position: 'absolute', inset: 0, pointerEvents: 'none',
+          background: 'linear-gradient(180deg, rgba(0,0,0,0.14) 0%, rgba(0,0,0,0) 32%)',
+        }} />
       )}
       {showLock && (
         <div style={{
           position: 'absolute', inset: 0,
-          background: 'linear-gradient(180deg, rgba(0,0,0,0.15), rgba(0,0,0,0.55))',
+          background: 'linear-gradient(180deg, rgba(0,0,0,0.18), rgba(0,0,0,0.58))',
           display: 'grid', placeItems: 'center',
         }}>
           <div style={{
-            width: 52, height: 52, borderRadius: '50%',
-            background: 'rgba(0,0,0,0.55)', backdropFilter: 'blur(6px)',
+            width: 54, height: 54, borderRadius: '50%',
+            background: 'rgba(0,0,0,0.5)',
+            backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)',
             display: 'grid', placeItems: 'center', color: '#fff',
-            boxShadow: '0 4px 14px rgba(0,0,0,0.4)',
+            border: '1px solid rgba(255,255,255,0.18)',
+            boxShadow: '0 6px 18px rgba(0,0,0,0.45)',
           }}>
             <Lock size={22} />
           </div>
@@ -242,10 +281,11 @@ function CourseCard({ route, palette, clientSlug, isAdmin, hasSession, onSubscri
       {finished && (
         <div style={{
           position: 'absolute', top: 8, right: 8,
-          background: '#10b981', color: '#fff',
-          padding: '3px 8px', borderRadius: 999, fontSize: 10, fontWeight: 700,
-          display: 'flex', alignItems: 'center', gap: 3,
-          boxShadow: '0 2px 8px rgba(0,0,0,0.25)',
+          background: 'rgba(16,185,129,0.96)', color: '#fff',
+          padding: '4px 9px', borderRadius: 999, fontSize: 10, fontWeight: 700,
+          display: 'inline-flex', alignItems: 'center', gap: 3,
+          border: '1px solid rgba(255,255,255,0.22)',
+          boxShadow: '0 2px 10px rgba(0,0,0,0.28)',
         }}>
           <CheckCircle2 size={11} /> Hecho
         </div>
@@ -253,24 +293,30 @@ function CourseCard({ route, palette, clientSlug, isAdmin, hasSession, onSubscri
       {subscribed && !finished && (
         <div style={{
           position: 'absolute', top: 8, right: 8,
-          background: 'rgba(0,0,0,0.55)', color: '#fff', backdropFilter: 'blur(4px)',
-          padding: '3px 8px', borderRadius: 999, fontSize: 10, fontWeight: 600,
+          background: 'rgba(0,0,0,0.5)', color: '#fff',
+          backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)',
+          padding: '4px 9px', borderRadius: 999, fontSize: 10, fontWeight: 600,
+          border: '1px solid rgba(255,255,255,0.16)',
         }}>Inscrito</div>
       )}
       {isPaid && !subscribed && priceLabel && (
         <div style={{
           position: 'absolute', top: 8, left: 8,
           background: palette.accent, color: '#fff',
-          padding: '3px 9px', borderRadius: 999, fontSize: 11, fontWeight: 800,
-          boxShadow: '0 2px 8px rgba(0,0,0,0.3)',
+          padding: '4px 10px', borderRadius: 999, fontSize: 11, fontWeight: 800,
+          letterSpacing: '-0.01em',
+          border: '1px solid rgba(255,255,255,0.22)',
+          boxShadow: '0 2px 10px rgba(0,0,0,0.32)',
         }}>{priceLabel}</div>
       )}
       {!isPaid && !subscribed && (
         <div style={{
           position: 'absolute', top: 8, left: 8,
-          background: 'rgba(16,185,129,0.95)', color: '#fff',
-          padding: '3px 9px', borderRadius: 999, fontSize: 10, fontWeight: 700,
-          letterSpacing: '0.04em', textTransform: 'uppercase',
+          background: 'rgba(16,185,129,0.96)', color: '#fff',
+          padding: '4px 9px', borderRadius: 999, fontSize: 9.5, fontWeight: 800,
+          letterSpacing: '0.06em', textTransform: 'uppercase',
+          border: '1px solid rgba(255,255,255,0.2)',
+          boxShadow: '0 2px 8px rgba(0,0,0,0.2)',
         }}>Gratis</div>
       )}
     </div>
@@ -279,43 +325,57 @@ function CourseCard({ route, palette, clientSlug, isAdmin, hasSession, onSubscri
   return (
     <div className="mid-card-hover" style={{
       background: palette.surface, border: `1px solid ${palette.border}`,
-      borderRadius: 14, overflow: 'hidden', display: 'flex', flexDirection: 'column',
+      borderRadius: 16, overflow: 'hidden', display: 'flex', flexDirection: 'column',
+      boxShadow: '0 1px 2px rgba(16,16,24,0.04), 0 2px 8px rgba(16,16,24,0.05)',
     }}>
       {titleLink ? (
         <Link to={titleLink} style={{ display: 'block', textDecoration: 'none', color: 'inherit' }}>
           {coverInner}
         </Link>
       ) : coverInner}
-      <div style={{ padding: '10px 12px 12px', display: 'flex', flexDirection: 'column', gap: 6, flex: 1 }}>
+      <div style={{ padding: '11px 13px 13px', display: 'flex', flexDirection: 'column', gap: 7, flex: 1 }}>
         {titleLink ? (
           <Link to={titleLink} style={{ color: palette.text, textDecoration: 'none' }}>
             <h3 style={{
-              margin: 0, fontSize: 14, fontWeight: 700, letterSpacing: '-0.01em',
+              margin: 0, fontSize: 14, fontWeight: 700, letterSpacing: '-0.015em', lineHeight: 1.3,
               overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
             }}>{route.name}</h3>
           </Link>
         ) : (
           <h3 style={{
-            margin: 0, fontSize: 14, fontWeight: 700, letterSpacing: '-0.01em',
+            margin: 0, fontSize: 14, fontWeight: 700, letterSpacing: '-0.015em', lineHeight: 1.3,
             overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
             color: palette.text,
           }}>{route.name}</h3>
         )}
 
-        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: palette.textMuted }}>
-          <span>{totalLessons} lección{totalLessons !== 1 ? 'es' : ''}</span>
-          {subscribed && totalLessons > 0 && <span>{pct}%</span>}
+        <div style={{
+          display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+          fontSize: 11.5, color: palette.textMuted, fontWeight: 500,
+        }}>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+            <BookOpen size={12} strokeWidth={2.2} style={{ opacity: 0.85 }} />
+            {totalLessons} lección{totalLessons !== 1 ? 'es' : ''}
+          </span>
+          {subscribed && totalLessons > 0 && (
+            <span style={{
+              color: finished ? palette.success : palette.accent, fontWeight: 700, fontSize: 11,
+            }}>{pct}%</span>
+          )}
         </div>
 
         {subscribed && totalLessons > 0 && (
           <div style={{
-            height: 5, background: palette.surfaceHi, borderRadius: 99, overflow: 'hidden',
+            height: 6, background: palette.surfaceHi, borderRadius: 99, overflow: 'hidden',
+            boxShadow: `inset 0 0 0 1px ${palette.borderSoft}`,
           }}>
             <div style={{
-              width: `${pct}%`, height: '100%',
-              background: `linear-gradient(90deg, ${palette.accent}, ${palette.accent2 || palette.accent})`,
-              transition: 'width .35s ease',
-              boxShadow: `0 0 8px ${palette.accent}66`,
+              width: `${pct}%`, height: '100%', borderRadius: 99,
+              background: finished
+                ? palette.success
+                : `linear-gradient(90deg, ${palette.accent}, ${palette.accent2 || palette.accent})`,
+              transition: 'width .4s cubic-bezier(0.22,0.61,0.36,1)',
+              boxShadow: finished ? `0 0 8px ${palette.success}55` : `0 0 8px ${palette.accent}66`,
             }} />
           </div>
         )}
@@ -323,9 +383,19 @@ function CourseCard({ route, palette, clientSlug, isAdmin, hasSession, onSubscri
         {!subscribed && (
           <button onClick={() => onSubscribe(route)} disabled={loading}
             style={{
-              ...btnPrimary(palette), width: '100%', justifyContent: 'center',
-              padding: '7px 10px', fontSize: 12.5, marginTop: 2,
+              ...btnPrimary(palette),
+              ...(showLock ? {
+                background: palette.surfaceHi,
+                backgroundImage: 'none',
+                color: palette.text,
+                border: `1px solid ${palette.border}`,
+                boxShadow: 'none',
+              } : {}),
+              width: '100%', justifyContent: 'center',
+              padding: '8px 10px', fontSize: 12.5, marginTop: 'auto',
               gap: 6, display: 'inline-flex', alignItems: 'center',
+              opacity: loading ? 0.7 : 1,
+              cursor: loading ? 'default' : 'pointer',
             }}>
             {loading
               ? 'Procesando…'
@@ -343,27 +413,20 @@ function CourseCard({ route, palette, clientSlug, isAdmin, hasSession, onSubscri
 
 function EmptyState({ palette, isAdmin, clientSlug }) {
   return (
-    <div style={{
-      padding: 56, textAlign: 'center', color: palette.textMuted,
-      border: `1px dashed ${palette.border}`, borderRadius: 14,
-    }}>
-      <div style={{ fontSize: 32, marginBottom: 12, opacity: 0.4 }}>🎓</div>
-      {isAdmin ? (
-        <>
-          <p style={{ margin: '0 0 14px', fontSize: 15 }}>
-            Aún no hay cursos creados. Crea el primero desde el editor.
-          </p>
-          <Link to={`/mid/${clientSlug}/formacion/admin`} style={{
-            ...btnPrimary(palette), display: 'inline-flex', textDecoration: 'none',
-          }}>
-            <Plus size={14} /> Crear curso
-          </Link>
-        </>
-      ) : (
-        <p style={{ margin: 0, fontSize: 15 }}>
-          La formación se está preparando. Te avisaremos cuando esté disponible.
-        </p>
-      )}
-    </div>
+    <EmptyTile
+      palette={palette}
+      icon={<GraduationCap size={30} strokeWidth={1.9} />}
+      title={isAdmin ? 'Aún no hay formaciones' : 'Formación en preparación'}
+      description={isAdmin
+        ? 'Crea tu primera formación desde el editor. Cada una es una ruta independiente con sus módulos y lecciones.'
+        : 'La formación se está preparando. Te avisaremos en cuanto esté disponible.'}
+      action={isAdmin ? (
+        <Link to={`/mid/${clientSlug}/formacion/admin`} style={{
+          ...btnPrimary(palette), display: 'inline-flex', textDecoration: 'none',
+        }}>
+          <Plus size={14} /> Crear formación
+        </Link>
+      ) : null}
+    />
   )
 }
