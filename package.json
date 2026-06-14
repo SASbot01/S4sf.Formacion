@@ -4,17 +4,20 @@
   "version": "1.0.0",
   "type": "module",
   "description": "Plataforma de formación + comunidad (estilo Skool) — standalone, white-label.",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "dev": "concurrently -k -n API,WEB -c blue,magenta \"npm:dev:api\" \"npm:dev:web\"",
     "dev:api": "node server.js",
     "dev:web": "vite",
     "build": "vite build",
-    "preview": "vite preview",
+    "preview": "npm run build && wrangler dev",
     "start": "node server.js",
     "setup:db": "node scripts/setup-db.mjs",
     "seed:admin": "node scripts/seed-admin.mjs",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.97.0",
@@ -30,8 +33,10 @@
     "recharts": "^3.7.0"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "^1.40.2",
     "@vitejs/plugin-react": "^5.1.1",
     "concurrently": "^9.1.0",
-    "vite": "^7.3.1"
+    "vite": "^7.3.1",
+    "wrangler": "^4.100.0"
   }
 }
